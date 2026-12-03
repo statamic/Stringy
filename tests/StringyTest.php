@@ -1534,6 +1534,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
             ['fòô bàř', ' fòô bàř'],
             ['fòô bàř', 'fòô bàř '],
             [' foo bar ', "\n\t foo bar \n\t", "\n\t"],
+            ['path', '/path/', '/'],
             ['fòô bàř', "\n\t fòô bàř \n\t", null, 'UTF-8'],
             ['fòô', ' fòô ', null, 'UTF-8'], // narrow no-break space (U+202F)
             ['fòô', '  fòô  ', null, 'UTF-8'], // medium mathematical space (U+205F)
@@ -1565,6 +1566,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
             ['fòô bàř', ' fòô bàř'],
             ['fòô bàř ', 'fòô bàř '],
             ['foo bar', '--foo bar', '-'],
+            ['path/', '/path/', '/'],
             ['fòô bàř', 'òòfòô bàř', 'ò', 'UTF-8'],
             ["fòô bàř \n\t", "\n\t fòô bàř \n\t", null, 'UTF-8'],
             ['fòô ', ' fòô ', null, 'UTF-8'], // narrow no-break space (U+202F)
@@ -1597,6 +1599,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
             ['fòô bàř', 'fòô bàř '],
             [' fòô bàř', ' fòô bàř'],
             ['foo bar', 'foo bar--', '-'],
+            ['/path', '/path/', '/'],
             ['fòô bàř', 'fòô bàřòò', 'ò', 'UTF-8'],
             ["\n\t fòô bàř", "\n\t fòô bàř \n\t", null, 'UTF-8'],
             [' fòô', ' fòô ', null, 'UTF-8'], // narrow no-break space (U+202F)
@@ -1781,6 +1784,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
             [['foo', 'bar'], 'foo,bar,baz', ',', 2],
             [['foo', 'bar', 'baz'], 'foo,bar,baz', ',', 3],
             [['foo', 'bar', 'baz'], 'foo,bar,baz', ',', 10],
+            [['foo', 'bar'], 'foo/bar', '/'],
             [['fòô,bàř,baz'], 'fòô,bàř,baz', '-', null, 'UTF-8'],
             [['fòô', 'bàř', 'baz'], 'fòô,bàř,baz', ',', null, 'UTF-8'],
             [['fòô', 'bàř', 'baz'], 'fòô,bàř,baz', ',', null, 'UTF-8'],
@@ -2466,6 +2470,10 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
             ['o bar', 'foo bar', 'f(o)o', '\1'],
             ['bar', 'foo bar', 'f[O]+\s', '', 'i'],
             ['foo', 'bar', '[[:alpha:]]{3}', 'foo'],
+            ['my-post', '/blog/my-post', '^/blog/', ''],
+            ['a-b-c', 'a/b/c', '/', '-'],
+            ['$1', 'foo', 'f(o)o', '$1'],
+            ['a-b', 'a\\/b', '\\\\/', '-'],
             ['', '', '', '', 'msr', 'UTF-8'],
             ['bàř', 'fòô ', 'f[òô]+\s', 'bàř', 'msr', 'UTF-8'],
             ['fòô', 'fò', '(ò)', '\\1ô', 'msr', 'UTF-8'],

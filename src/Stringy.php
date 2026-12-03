@@ -1288,7 +1288,7 @@ class Stringy implements Countable, IteratorAggregate, ArrayAccess
         if ($this->supportsMbRegex()) {
             $array = \mb_split($pattern, $this->str, $limit);
         } else if ($this->supportsEncoding()) {
-            $array = \preg_split("/$pattern/su", $this->str, $limit);
+            $array = \preg_split($this->delimitPattern($pattern, 'su'), $this->str, $limit);
         }
 
         $this->regexEncoding($regexEncoding);
@@ -1932,7 +1932,7 @@ class Stringy implements Countable, IteratorAggregate, ArrayAccess
         if ($this->supportsMbRegex()) {
             $match = \mb_ereg_match($pattern, $this->str);
         } else if ($this->supportsEncoding()) {
-            $match = (bool) \preg_match("/^$pattern/su", $this->str);
+            $match = (bool) \preg_match($this->delimitPattern("^$pattern", 'su'), $this->str);
         }
 
         $this->regexEncoding($regexEncoding);
@@ -1951,14 +1951,37 @@ class Stringy implements Countable, IteratorAggregate, ArrayAccess
         } else if ($this->supportsEncoding()) {
             $option = strtr($option, ['m' => 's', 's' => '', 'r' => '']);
 
-            return \preg_replace_callback("/$pattern/u$option", function ($matches) use ($replacement) {
-                return \preg_replace_callback('/\\\\(\d)/', function ($reference) use ($matches) {
-                    return array_key_exists($reference[1], $matches)
-                        ? (string) $matches[$reference[1]]
-                        : $reference[0];
-                }, $replacement);
-            }, $string, -1, $count, PREG_UNMATCHED_AS_NULL);
+            $callback = function () use ($replacement) {
+                return $replacement;
+            };
+
+            if (strpos($replacement, '\\') !== false) {
+                $callback = function ($matches) use ($replacement) {
+                    return \preg_replace_callback('/\\\\(\d)/', function ($reference) use ($matches) {
+                        return array_key_exists($reference[1], $matches)
+                            ? (string) $matches[$reference[1]]
+                            : $reference[0];
+                    }, $replacement);
+                };
+            }
+
+            return \preg_replace_callback($this->delimitPattern($pattern, "u$option"), $callback, $string, -1, $count, PREG_UNMATCHED_AS_NULL);
         }
+    }
+
+    /**
+     * Wraps a pattern in delimiters for the preg functions, escaping any
+     * unescaped delimiters within it.
+     *
+     * @param  string $pattern   The regular expression pattern
+     * @param  string $modifiers The pattern modifiers
+     * @return string The delimited pattern
+     */
+    protected function delimitPattern($pattern, $modifiers)
+    {
+        $pattern = \preg_replace('/(?<!\\\\)((?:\\\\\\\\)*)\//', '$1\/', $pattern);
+
+        return "/$pattern/$modifiers";
     }
 
     /**
