@@ -1,8 +1,9 @@
 <?php
 
+use PHPUnit\Framework\TestCase;
 use Stringy\Stringy as S;
 
-class StringyTestCase extends PHPUnit_Framework_TestCase
+class StringyTestCase extends TestCase
 {
     /**
      * Asserts that a variable is of a Stringy instance.
@@ -29,20 +30,18 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
         $this->assertEquals('', (string) $stringy);
     }
 
-    /**
-     * @expectedException InvalidArgumentException
-     */
     public function testConstructWithArray()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         (string) new S([]);
         $this->fail('Expecting exception when the constructor is passed an array');
     }
 
-    /**
-     * @expectedException InvalidArgumentException
-     */
     public function testMissingToString()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         (string) new S(new stdClass());
         $this->fail('Expecting exception when the constructor is passed an ' .
                     'object without a __toString method');
@@ -141,29 +140,26 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
         $this->assertEquals('ô', $stringy[2]);
     }
 
-    /**
-     * @expectedException \OutOfBoundsException
-     */
     public function testOffsetGetOutOfBounds()
     {
+        $this->expectException(\OutOfBoundsException::class);
+
         $stringy = S::create('fòô', 'UTF-8');
         $test = $stringy[3];
     }
 
-    /**
-     * @expectedException \Exception
-     */
     public function testOffsetSet()
     {
+        $this->expectException(\Exception::class);
+
         $stringy = S::create('fòô', 'UTF-8');
         $stringy[1] = 'invalid';
     }
 
-    /**
-     * @expectedException \Exception
-     */
     public function testOffsetUnset()
     {
+        $this->expectException(\Exception::class);
+
         $stringy = S::create('fòô', 'UTF-8');
         unset($stringy[1]);
     }
@@ -260,9 +256,9 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     public function testChars($expected, $str, $encoding = null)
     {
         $result = S::create($str, $encoding)->chars();
-        $this->assertInternalType('array', $result);
+        $this->assertIsArray($result);
         foreach ($result as $char) {
-            $this->assertInternalType('string', $char);
+            $this->assertIsString($char);
         }
         $this->assertEquals($expected, $result);
     }
@@ -283,7 +279,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $result = S::create($str, $encoding)->lines();
 
-        $this->assertInternalType('array', $result);
+        $this->assertIsArray($result);
         foreach ($result as $line) {
             $this->assertStringy($line);
         }
@@ -304,6 +300,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
             [['foo', '', 'bar'], "foo\r\n\r\nbar"],
             [['foo', 'bar', ''], "foo\r\nbar\r\n"],
             [['', 'foo', 'bar'], "\r\nfoo\r\nbar"],
+            [['1', '2', '3'], "1\n2\n3"],
             [['fòô', 'bàř'], "fòô\nbàř", 'UTF-8'],
             [['fòô', 'bàř'], "fòô\rbàř", 'UTF-8'],
             [['fòô', 'bàř'], "fòô\n\rbàř", 'UTF-8'],
@@ -728,11 +725,10 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
         ];
     }
 
-    /**
-     * @expectedException \InvalidArgumentException
-     */
     public function testPadException()
     {
+        $this->expectException(\InvalidArgumentException::class);
+
         $stringy = S::create('foo');
         $result = $stringy->pad(5, 'foo', 'bar');
     }
@@ -827,7 +823,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->startsWith($substring, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -857,7 +853,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->startsWithAny($substrings, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -887,7 +883,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->endsWith($substring, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -917,7 +913,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->endsWithAny($substrings, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -946,7 +942,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->toBoolean();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -1165,7 +1161,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($haystack, $encoding);
         $result = $stringy->contains($needle, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($haystack, $stringy);
     }
@@ -1205,7 +1201,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($haystack, $encoding);
         $result = $stringy->containsAny($needles, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($haystack, $stringy);
     }
@@ -1256,7 +1252,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($haystack, $encoding);
         $result = $stringy->containsAll($needles, $caseSensitive);
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($haystack, $stringy);
     }
@@ -1702,7 +1698,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->length();
-        $this->assertInternalType('int', $result);
+        $this->assertIsInt($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -1761,7 +1757,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
         $stringy = S::create($str, $encoding);
         $result = $stringy->split($pattern, $limit);
 
-        $this->assertInternalType('array', $result);
+        $this->assertIsArray($result);
         foreach ($result as $string) {
             $this->assertStringy($string);
         }
@@ -2064,7 +2060,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isAlpha();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2092,7 +2088,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isAlphanumeric();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2123,7 +2119,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isBlank();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2156,7 +2152,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isJson();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2194,7 +2190,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isLowerCase();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2220,7 +2216,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->hasLowerCase();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2250,7 +2246,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isSerialized();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2275,7 +2271,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str);
         $result = $stringy->isBase64();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2300,7 +2296,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isUpperCase();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2326,7 +2322,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->hasUpperCase();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2356,7 +2352,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->isHexadecimal();
-        $this->assertInternalType('boolean', $result);
+        $this->assertIsBool($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
@@ -2388,7 +2384,7 @@ class StringyTestCase extends PHPUnit_Framework_TestCase
     {
         $stringy = S::create($str, $encoding);
         $result = $stringy->countSubstr($substring, $caseSensitive);
-        $this->assertInternalType('int', $result);
+        $this->assertIsInt($result);
         $this->assertEquals($expected, $result);
         $this->assertEquals($str, $stringy);
     }
