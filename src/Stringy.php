@@ -1949,7 +1949,15 @@ class Stringy implements Countable, IteratorAggregate, ArrayAccess
         if ($this->supportsMbRegex()) {
             return \mb_ereg_replace($pattern, $replacement, $string, $option);
         } else if ($this->supportsEncoding()) {
-            $option = strtr($option, ['m' => 's', 's' => '', 'r' => '']);
+            $modifiers = 'u' . \preg_replace('/[^ix]/', '', $option);
+
+            if (strpbrk($option, 'mp') !== false) {
+                $modifiers .= 's';
+            }
+
+            if (strpbrk($option, 'sp') === false) {
+                $modifiers .= 'm';
+            }
 
             $callback = function () use ($replacement) {
                 return $replacement;
@@ -1965,7 +1973,13 @@ class Stringy implements Countable, IteratorAggregate, ArrayAccess
                 };
             }
 
-            return \preg_replace_callback($this->delimitPattern($pattern, "u$option"), $callback, $string, -1, $count, PREG_UNMATCHED_AS_NULL);
+            $pattern = $this->delimitPattern($pattern, $modifiers);
+
+            if (PHP_VERSION_ID < 70400) {
+                return \preg_replace_callback($pattern, $callback, $string);
+            }
+
+            return \preg_replace_callback($pattern, $callback, $string, -1, $count, PREG_UNMATCHED_AS_NULL);
         }
     }
 
@@ -1998,31 +2012,35 @@ class Stringy implements Countable, IteratorAggregate, ArrayAccess
 
     /**
      * Returns whether the mbstring regex functions can be used. They're
-     * deprecated as of PHP 8.6, so the preg functions are used instead.
+     * deprecated as of PHP 8.6, so the preg functions are used instead,
+     * unless the encoding is one the preg functions don't support.
      *
      * @return bool
      */
     protected function supportsMbRegex()
     {
-        static $supportsMbRegex;
+        static $functionExists;
 
-        if ($supportsMbRegex === null) {
-            $supportsMbRegex = PHP_VERSION_ID < 80600 && function_exists('\mb_split');
+        if ($functionExists === null) {
+            $functionExists = function_exists('\mb_split');
         }
 
-        return $supportsMbRegex;
+        return $functionExists && (PHP_VERSION_ID < 80600 || !$this->isUtf8OrAscii());
     }
 
     protected function supportsEncoding()
     {
-        $supported = ['UTF-8' => true, 'ASCII' => true];
-
-        if (isset($supported[$this->encoding])) {
+        if ($this->isUtf8OrAscii()) {
             return true;
         } else {
             throw new \RuntimeException('Stringy method requires the ' .
                 'mbstring module for encodings other than ASCII and UTF-8. ' .
                 'Encoding used: ' . $this->encoding);
         }
+    }
+
+    private function isUtf8OrAscii()
+    {
+        return in_array(strtoupper($this->encoding), ['UTF-8', 'ASCII']);
     }
 }
