@@ -1,14 +1,14 @@
 <?php
 
+use PHPUnit\Framework\TestCase;
 use Stringy\StaticStringy as S;
 
-class StaticStringyTestCase extends PHPUnit_Framework_TestCase
+class StaticStringyTestCase extends TestCase
 {
-    /**
-     * @expectedException BadMethodCallException
-     */
     public function testBadMethodCall()
     {
+        $this->expectException(\BadMethodCallException::class);
+
         $result = S::invalidMethod('foo');
     }
 
@@ -22,30 +22,30 @@ class StaticStringyTestCase extends PHPUnit_Framework_TestCase
     {
         $result = S::toLowerCase('FOOBAR');
         $this->assertEquals('foobar', $result);
-        $this->assertInternalType('string', $result);
+        $this->assertIsString($result);
     }
 
     public function testPartialArgsInvocation()
     {
         $result = S::slice('foobar', 0, 3);
         $this->assertEquals('foo', $result);
-        $this->assertInternalType('string', $result);
+        $this->assertIsString($result);
     }
 
     public function testFullArgsInvocation()
     {
         $result = S::slice('fòôbàř', 0, 3, 'UTF-8');
         $this->assertEquals('fòô', $result);
-        $this->assertInternalType('string', $result);
+        $this->assertIsString($result);
     }
 
     public function testArrayReturnValue()
     {
         $result = S::lines("a\nb");
         $this->assertEquals(['a', 'b'], $result);
-        $this->assertInternalType('array', $result);
+        $this->assertIsArray($result);
         foreach ($result as $val) {
-            $this->assertInternalType('string', $val);
+            $this->assertIsString($val);
         }
     }
 
